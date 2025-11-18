@@ -8,6 +8,8 @@ import matplotlib.pyplot as plt
 RESULT_ROOT = "results"   # 你的结果根目录
 DATASET = "XJTU"          # 'XJTU' or 'MIT'
 
+
+
 # 三种输入类型
 INPUT_TYPES = ["charge", "partial_charge", "handcraft_features"]
 
@@ -15,7 +17,7 @@ INPUT_TYPES = ["charge", "partial_charge", "handcraft_features"]
 MODELS = ["CNN", "LSTM", "GRU", "MLP", "Attention"]
 
 # 先分析 batch6，之后可以改成 [1,2,3,4,5,6,...]
-BATCHES = [6]
+BATCHES = [3]
 
 # XJTU 数据集：test_battery_id 范围 1-8
 TEST_BATTERY_IDS = list(range(1, 8 + 1))
@@ -36,10 +38,26 @@ def get_npz_path_xjtu(input_type, model, batch, test_id, exp_id):
     根据 main.py 中 save_folder 的写法，构造结果文件路径：
     results/{DATASET}-{input_type}/{model}/batch{batch}-testbattery{test_id}/experiment{exp_id}/{model}_{input_type}_results.npz
     """
+    # folder = os.path.join(
+    #     RESULT_ROOT,
+    #     f"{DATASET}-{input_type}",
+    #     model,
+    #     f"batch{batch}-testbattery{test_id}",
+    #     f"experiment{exp_id}"
+    # )
+    # prefix = f"{model}_{input_type}"
+    # npz_path = os.path.join(folder, f"{prefix}_results.npz")
+    # return npz_path
+
+    """
+    新结构：
+    results/{DATASET}-{input_type}/{model}/batch{batch}/batch{batch}-testbattery{test_id}/experiment{exp_id}/{model}_{input_type}_results.npz
+    """
     folder = os.path.join(
         RESULT_ROOT,
         f"{DATASET}-{input_type}",
         model,
+        f"batch{batch}",
         f"batch{batch}-testbattery{test_id}",
         f"experiment{exp_id}"
     )
@@ -120,11 +138,21 @@ def plot_models_bar(summary, input_type, batch, metric_name="Metric"):
     plt.grid(axis="y", alpha=0.3)
     plt.tight_layout()
 
+    # save_dir = os.path.join(
+    #     RESULT_ROOT,
+    #     "analysis",
+    #     f"{DATASET}-{input_type}"
+    # )
+
+    # 修改保存路径：保存在analysis文件夹下的对应数据类型的batch文件夹下
     save_dir = os.path.join(
         RESULT_ROOT,
         "analysis",
-        f"{DATASET}-{input_type}"
+        f"{DATASET}-{input_type}",
+        f"batch{batch}"
     )
+
+
     os.makedirs(save_dir, exist_ok=True)
     save_path = os.path.join(save_dir, f"batch{batch}_{metric_name}_models_bar.png")
     plt.savefig(save_path, dpi=300, bbox_inches="tight")
@@ -167,13 +195,35 @@ def compare_input_types_one_batch(batch, metric_idx=0):
     plt.grid(axis="y", alpha=0.3)
     plt.tight_layout()
 
-    save_dir = os.path.join(RESULT_ROOT, "analysis", f"{DATASET}-input_types_compare")
+    # save_dir = os.path.join(RESULT_ROOT, "analysis", f"{DATASET}-input_types_compare")
+    # os.makedirs(save_dir, exist_ok=True)
+    # save_path = os.path.join(save_dir, f"batch{batch}_{metric_name}_input_types.png")
+    # plt.savefig(save_path, dpi=300, bbox_inches="tight")
+    # print(f"[FIG] Saved: {save_path}")
+    # plt.close()
+
+
+    # # 修改保存路径：保存在analysis文件夹下的数据类型比较文件夹下
+    # save_dir = os.path.join(RESULT_ROOT, "analysis", f"{DATASET}-input_types_compare")
+    # os.makedirs(save_dir, exist_ok=True)
+    # save_path = os.path.join(save_dir, f"batch{batch}_{metric_name}_input_types.png")
+    # plt.savefig(save_path, dpi=300, bbox_inches="tight")
+    # print(f"[FIG] Saved: {save_path}")
+    # plt.close()
+
+
+        # 修改保存路径：在input_types_compare下创建batch子文件夹
+    save_dir = os.path.join(
+        RESULT_ROOT, 
+        "analysis", 
+        f"{DATASET}-input_types_compare",
+        f"batch{batch}"
+    )
     os.makedirs(save_dir, exist_ok=True)
     save_path = os.path.join(save_dir, f"batch{batch}_{metric_name}_input_types.png")
     plt.savefig(save_path, dpi=300, bbox_inches="tight")
     print(f"[FIG] Saved: {save_path}")
     plt.close()
-
 
 # ===============================
 # 主流程
@@ -181,7 +231,7 @@ def compare_input_types_one_batch(batch, metric_idx=0):
 
 def main():
     # 选择用 test_errors 的第几个指标来做对比
-    metric_idx = 4  # 0: MAE 1: MAPE, 2: MSE, 3: RMSE, 4: R2
+    metric_idx = 3  # 0: MAE 1: MAPE, 2: MSE, 3: RMSE, 4: R2
     metric_name = METRIC_NAMES[metric_idx] if metric_idx < len(METRIC_NAMES) else f"metric{metric_idx}"
 
     for batch in BATCHES:

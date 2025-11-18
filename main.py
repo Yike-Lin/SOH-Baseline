@@ -50,7 +50,7 @@ def load_data(args,test_battery_id):
     return data_loader
 
 def main(args):
-    for batch in [6]:
+    for batch in [3]:
         ids_list = [1,2,3,4,5,6,7,8]
         for test_id in ids_list:
             setattr(args,'batch',batch)
@@ -76,8 +76,8 @@ def multi_task_XJTU():  # 一次性训练所有模型和所有输入类型
     setattr(args,'data','XJTU')
 
     for m in ['CNN','MLP','Attention','LSTM','GRU']:
-        # ,'charge','partial_charge'
-        for type in ['handcraft_features']:
+        
+        for type in ['charge','partial_charge','handcraft_features']:
             setattr(args, 'model', m)
             setattr(args, 'input_type',type)
             main(args)
