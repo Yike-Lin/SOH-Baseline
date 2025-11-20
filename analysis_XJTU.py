@@ -17,7 +17,7 @@ INPUT_TYPES = ["charge", "partial_charge", "handcraft_features"]
 MODELS = ["CNN", "LSTM", "GRU", "MLP", "Attention"]
 
 # 先分析 batch6，之后可以改成 [1,2,3,4,5,6,...]
-BATCHES = [3]
+BATCHES = [4]
 
 # XJTU 数据集：test_battery_id 范围 1-8
 TEST_BATTERY_IDS = list(range(1, 8 + 1))
@@ -231,7 +231,7 @@ def compare_input_types_one_batch(batch, metric_idx=0):
 
 def main():
     # 选择用 test_errors 的第几个指标来做对比
-    metric_idx = 3  # 0: MAE 1: MAPE, 2: MSE, 3: RMSE, 4: R2
+    metric_idx = 4  # 0: MAE 1: MAPE, 2: MSE, 3: RMSE, 4: R2
     metric_name = METRIC_NAMES[metric_idx] if metric_idx < len(METRIC_NAMES) else f"metric{metric_idx}"
 
     for batch in BATCHES:

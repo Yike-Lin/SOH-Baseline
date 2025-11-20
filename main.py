@@ -50,7 +50,7 @@ def load_data(args,test_battery_id):
     return data_loader
 
 def main(args):
-    for batch in [3]:
+    for batch in [4]:
         ids_list = [1,2,3,4,5,6,7,8]
         for test_id in ids_list:
             setattr(args,'batch',batch)
